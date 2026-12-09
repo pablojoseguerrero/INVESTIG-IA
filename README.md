@@ -1,7 +1,7 @@
 # INVESTIG-IA · Hackathon Khipus.ai
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
-**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.1 (demostración pública)
+**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.2 (demostración pública + análisis documental local)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
 
@@ -12,6 +12,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - Cuatro etapas lógicas: extracción, análisis metodológico, consulta documental y auditoría.
 - Caso de estudio **sintético** integrado. El modo público evita procesar documentos reales y no necesita claves de API.
 - Exportación de resultados en PDF, DOCX y JSON.
+- **V1.2:** botón «Analizar fuentes locales» con TF-IDF y citas rastreables sobre criterios sintéticos; modo LLM opcional para laboratorio privado.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
 **Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. El paquete de trabajo de INVESTIG-IA V1.1 contiene integraciones opcionales de IA y recuperación documental; su validación remota sigue pendiente. Este repositorio está diseñado para demostrar de manera segura el núcleo verificable del proyecto.
@@ -24,6 +25,14 @@ python -m uvicorn web:app --host 127.0.0.1 --port 8000
 ```
 
 Abre [http://127.0.0.1:8000](http://127.0.0.1:8000) y presiona **Analizar demostración**.
+
+## Extensión V1.2
+
+La demostración web muestra una sección adicional **«Analizar fuentes locales (V1.2)»** y el endpoint `GET /api/advanced-demo`. Estas funciones operan con criterios sintéticos predefinidos, sin modelo externo.
+
+El módulo `advanced/engine.py` integra segmentación, TF-IDF local y auditoría de citas. `advanced/llm.py` habilita análisis generativo solo mediante configuración explícita y uso local privado: **no se ha validado la conexión remota** y no debe activarse en Render público.
+
+Para instrucciones, limitaciones y guía de uso revisa [Arquitectura V1.2](docs/ARQUITECTURA_V1.2.md).
 
 ## Despliegue
 
