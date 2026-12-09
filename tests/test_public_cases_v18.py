@@ -90,3 +90,18 @@ def test_public_demo_regression():
     assert client.get("/api/demo").json()==DEMO
     assert client.post("/api/export/pdf",json={"project":DEMO}).content.startswith(b"%PDF")
     assert client.get("/api/health").json()["version"]=="1.8.0"
+
+def test_r03_does_not_confuse_diagnostic_questionnaire_with_intervention():
+    from web import diagnose
+    p=deepcopy(DEMO)
+    p["specific_objectives"]=["Aplicar un cuestionario para diagnosticar necesidades formativas."]
+    result=diagnose(p)
+    rule=next(x for x in result["findings"] if x["code"]=="R03")
+    assert rule["status"]!="Inconsistente"
+
+def test_r03_still_detects_real_intervention():
+    from web import diagnose
+    p=deepcopy(DEMO)
+    p["specific_objectives"]=["Implementar una estrategia y evaluar el impacto."]
+    rule=next(x for x in diagnose(p)["findings"] if x["code"]=="R03")
+    assert rule["status"]=="Inconsistente"
