@@ -5,7 +5,6 @@ La API key se lee del entorno; el modo público no invoca este módulo.
 """
 import json
 import os
-from openai import OpenAI
 
 SYSTEM = """Eres asistente experto en metodología de investigación.
 Revisa relación entre problema, pregunta, objetivos, categorías y diseño.
@@ -34,6 +33,7 @@ def evaluate(project, passages):
         if not base_url.startswith("https://"):
             raise ValueError("OPENAI_BASE_URL debe ser HTTPS.")
         options["base_url"]=base_url
+    from openai import OpenAI
     client=OpenAI(**options)
     payload={"project":project,"reference_excerpts":[{"source":p.source,
              "citation_id":p.citation_id,"text":p.text[:1300]} for p in passages[:4]]}
