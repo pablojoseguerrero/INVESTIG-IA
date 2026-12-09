@@ -20,9 +20,15 @@ def configured() -> bool:
     return bool(os.getenv("OPENAI_API_KEY","").strip()
                 or os.getenv("AZURE_OPENAI_API_KEY","").strip())
 
-def evaluate(project, passages):
+def evaluate(project, passages, *, authorized=False):
     if os.getenv("PUBLIC_DEMO_ONLY","1") == "1":
         raise RuntimeError("El análisis LLM está prohibido en la demo pública.")
+    if not authorized:
+        raise PermissionError("El uso de un proveedor LLM exige consentimiento y autorización explícitos.")
+    if not isinstance(project,dict) or len(json.dumps(project,ensure_ascii=False)) > 20000:
+        raise ValueError("Proyecto no válido o demasiado extenso para compartir con un proveedor.")
+    if len(passages)>4 or any(len(p.text)>1300 for p in passages):
+        raise ValueError("Fuentes demasiado extensas para el envío autorizado.")
     if not configured():
         raise RuntimeError("Se requiere OPENAI_API_KEY o AZURE_OPENAI_API_KEY local.")
     key=os.getenv("OPENAI_API_KEY") or os.getenv("AZURE_OPENAI_API_KEY")
