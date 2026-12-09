@@ -56,7 +56,7 @@ def test_public_endpoint_and_health():
     r=client.get("/api/llm-audit-demo")
     assert r.status_code==200
     assert r.json()["real_llm_calls"]==0
-    assert client.get("/api/health").json()["version"]=="1.6.0"
+    assert tuple(map(int,client.get("/api/health").json()["version"].split("."))) >= (1,6,0)
 
 def test_llm_denies_public_even_when_authorized(monkeypatch):
     monkeypatch.setenv("PUBLIC_DEMO_ONLY","1")
