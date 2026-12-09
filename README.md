@@ -2,7 +2,7 @@
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
 **Proyecto:** Hackathon Khipus.ai · **Red:** CTII.AI  
-**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.4 (diagnóstico + trazabilidad + evaluación técnica sintética)
+**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.5 (diagnóstico + evaluación técnica + protocolo de validación experta)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
 
@@ -16,6 +16,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - **V1.2:** botón «Analizar fuentes locales» con TF-IDF y citas rastreables sobre criterios sintéticos; modo LLM opcional para laboratorio privado.
 - **V1.3:** matriz de siete relaciones, evidencia parcial/no concluyente, alertas metodológicas y comparación entre tres escenarios sintéticos.
 - **V1.4:** nueve casos sintéticos etiquetados, tabla TP/FP/TN/FN y métricas de precisión, recall y F1 de la regla M06.
+- **V1.5:** rúbrica de evaluación ciega, plantillas locales de valoración independiente, comprobación de evidencias, concordancia interevaluador y kappa de Cohen.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
 **Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. La capa V1.2 incorpora recuperación documental local TF-IDF y un conector LLM opcional para laboratorio privado, cuya ejecución remota todavía requiere validación. El repositorio muestra de manera segura el núcleo verificable del proyecto.
@@ -46,6 +47,12 @@ Documentación técnica: [Avances V1.3](docs/AVANCES_V1.3.md).
 ## Evaluación V1.4
 
 El botón **Evaluación técnica V1.4** permite comparar las predicciones de una regla contra nueve casos sintéticos de referencia y visualizar métricas calculadas. Este experimento **no** constituye validación por expertos ni medición de modelos generativos. Documento de [avances V1.4](docs/AVANCES_V1.4.md).
+
+## Validación metodológica V1.5
+
+La aplicación incluye el botón **Protocolo de validación V1.5**, que presenta criterios y procedimientos de evaluación independiente **sin publicar respuestas personales de expertos**. El módulo privado `advanced/expert_cli.py` permite preparar plantillas CSV y calcular concordancia cuando existan valoraciones reales. **Actualmente no se han recibido evaluaciones de especialistas**.
+
+[Guía de validación V1.5](docs/VALIDACION_EXPERTOS_V1.5.md)
 
 ## Acceso a la aplicación
 
