@@ -2,7 +2,7 @@
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
 **Proyecto:** Hackathon Khipus.ai · **Red:** CTII.AI  
-**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.2 (demostración pública + análisis documental local)
+**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.3 (diagnóstico + trazabilidad + comparación de casos sintéticos)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
 
@@ -14,6 +14,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - Caso de estudio **sintético** integrado. El modo público evita procesar documentos reales y no necesita claves de API.
 - Exportación de resultados en PDF, DOCX y JSON.
 - **V1.2:** botón «Analizar fuentes locales» con TF-IDF y citas rastreables sobre criterios sintéticos; modo LLM opcional para laboratorio privado.
+- **V1.3:** matriz de siete relaciones, evidencia parcial/no concluyente, alertas metodológicas y comparación entre tres escenarios sintéticos.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
 **Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. La capa V1.2 incorpora recuperación documental local TF-IDF y un conector LLM opcional para laboratorio privado, cuya ejecución remota todavía requiere validación. El repositorio muestra de manera segura el núcleo verificable del proyecto.
@@ -34,6 +35,12 @@ La demostración web muestra una sección adicional **«Analizar fuentes locales
 El módulo `advanced/engine.py` integra segmentación, TF-IDF local y auditoría de citas. `advanced/llm.py` habilita análisis generativo solo mediante configuración explícita y uso local privado: **no se ha validado la conexión remota** y no debe activarse en Render público.
 
 Para instrucciones, limitaciones y guía de uso revisa [Arquitectura V1.2](docs/ARQUITECTURA_V1.2.md).
+
+## Extensión V1.3
+
+El botón **Matriz de coherencia V1.3** permite visualizar siete relaciones entre tema, problema, pregunta, objetivos, categoría y metodología. El botón **Comparar 3 casos** confronta tres proyectos sintéticos para mostrar cómo cambian las alertas ante una corrección o información faltante. No representa validación científica ni análisis semántico autónomo.
+
+Documentación técnica: [Avances V1.3](docs/AVANCES_V1.3.md).
 
 ## Acceso a la aplicación
 
