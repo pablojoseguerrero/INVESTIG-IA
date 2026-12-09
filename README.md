@@ -2,7 +2,7 @@
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
 **Proyecto:** Hackathon Khipus.ai · **Red:** CTII.AI  
-**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.5 (diagnóstico + evaluación técnica + protocolo de validación experta)
+**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.6 (diagnóstico + evaluación + auditoría simulada de respuestas generativas)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
 
@@ -17,6 +17,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - **V1.3:** matriz de siete relaciones, evidencia parcial/no concluyente, alertas metodológicas y comparación entre tres escenarios sintéticos.
 - **V1.4:** nueve casos sintéticos etiquetados, tabla TP/FP/TN/FN y métricas de precisión, recall y F1 de la regla M06.
 - **V1.5:** rúbrica de evaluación ciega, plantillas locales de valoración independiente, comprobación de evidencias, concordancia interevaluador y kappa de Cohen.
+- **V1.6:** filtro de citas y formato para respuestas de IA, cinco escenarios simulados de auditoría y autorización explícita de llamadas privadas a LLM.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
 **Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. La capa V1.2 incorpora recuperación documental local TF-IDF y un conector LLM opcional para laboratorio privado, cuya ejecución remota todavía requiere validación. El repositorio muestra de manera segura el núcleo verificable del proyecto.
@@ -53,6 +54,12 @@ El botón **Evaluación técnica V1.4** permite comparar las predicciones de una
 La aplicación incluye el botón **Protocolo de validación V1.5**, que presenta criterios y procedimientos de evaluación independiente **sin publicar respuestas personales de expertos**. El módulo privado `advanced/expert_cli.py` permite preparar plantillas CSV y calcular concordancia cuando existan valoraciones reales. **Actualmente no se han recibido evaluaciones de especialistas**.
 
 [Guía de validación V1.5](docs/VALIDACION_EXPERTOS_V1.5.md)
+
+## Auditoría de respuestas generativas V1.6
+
+La interfaz incorpora **Auditoría de respuestas IA V1.6** con cinco ejemplos *simulados*: cita válida, cita inventada, intento de inyección textual, estructura incorrecta y salida mixta. **No se invoca un modelo externo en Render.** El módulo privado solicita consentimiento explícito antes de enviar el caso sintético a una API compatible.
+
+[Documentación de auditoría V1.6](docs/AUDITORIA_LLM_V1.6.md)
 
 ## Acceso a la aplicación
 
