@@ -1,6 +1,7 @@
-# INVESTIG-IA · Hackathon Khipus.ai
+# INVESTIG-IA · Red CTII.AI
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
+**Proyecto:** Hackathon Khipus.ai · **Red:** CTII.AI  
 **Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.2 (demostración pública + análisis documental local)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
@@ -15,7 +16,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - **V1.2:** botón «Analizar fuentes locales» con TF-IDF y citas rastreables sobre criterios sintéticos; modo LLM opcional para laboratorio privado.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
-**Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. El paquete de trabajo de INVESTIG-IA V1.1 contiene integraciones opcionales de IA y recuperación documental; su validación remota sigue pendiente. Este repositorio está diseñado para demostrar de manera segura el núcleo verificable del proyecto.
+**Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. La capa V1.2 incorpora recuperación documental local TF-IDF y un conector LLM opcional para laboratorio privado, cuya ejecución remota todavía requiere validación. El repositorio muestra de manera segura el núcleo verificable del proyecto.
 
 ## Ejecución local
 
@@ -34,16 +35,20 @@ El módulo `advanced/engine.py` integra segmentación, TF-IDF local y auditoría
 
 Para instrucciones, limitaciones y guía de uso revisa [Arquitectura V1.2](docs/ARQUITECTURA_V1.2.md).
 
+## Acceso a la aplicación
+
+**Demo pública:** https://investig-ia-demo.onrender.com/
+
 ## Despliegue
 
 El repositorio incluye `Dockerfile` y `render.yaml` para desplegar en Render con `PUBLIC_DEMO_ONLY=1`. No agregues claves ni documentos privados. La aplicación pública solo procesa el ejemplo sintético.
 
 ## Limitaciones
 
-Las reglas son heurísticas orientativas y no certifican la calidad científica. Los resultados deben ser evaluados por un investigador. No se almacenan respuestas ni proyectos en una base de datos. No existe aún validación empírica con expertos ni despliegue externo verificado.
+Las reglas son heurísticas orientativas y no certifican la calidad científica. Los resultados deben ser evaluados por un investigador. No se almacenan respuestas ni proyectos en una base de datos. No existe aún validación empírica con expertos. La generación y descarga del diagnóstico PDF desde la demo pública fue confirmada por el usuario; no se ha realizado una auditoría integral de producción.
 
 ## Licencia y créditos
 
-© PABLO JOSE GUERRERO · INVESTIG-IA · 2026. Proyecto académico independiente para el Hackathon Khipus.ai. La marca Khipus.ai pertenece a sus titulares.
+© PABLO JOSE GUERRERO · Red CTII.AI · INVESTIG-IA · 2026. Proyecto académico independiente para el Hackathon Khipus.ai. La marca Khipus.ai pertenece a sus titulares.
 
 El código publicado se ofrece para la demostración académica; consulta `COPYRIGHT.md` para la información de uso y atribución. No se incluyen archivos .env, credenciales, expedientes privados ni componentes de laboratorios propietarios.
