@@ -17,7 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="INVESTIG-IA", version="1.1.0", docs_url="/api/docs")
+app = FastAPI(title="INVESTIG-IA", version="1.3.0", docs_url="/api/docs")
 DEMO_ONLY = os.getenv("PUBLIC_DEMO_ONLY", "1") == "1"
 
 DEMO = {
@@ -199,7 +199,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status":"ok","project":"INVESTIG-IA","version":"1.1.0",
+    return {"status":"ok","project":"INVESTIG-IA","version":"1.3.0",
             "public_demo_only":DEMO_ONLY,"requires_credentials":False}
 
 @app.get("/api/demo")
@@ -211,6 +211,18 @@ def advanced_demo():
     """Lectura documental sobre un corpus SINTÉTICO fijo, sin modelos ni datos privados."""
     from advanced.engine import workflow
     return workflow(DEMO)
+
+@app.get("/api/matrix-demo")
+def matrix_demo():
+    """Matriz verificable para el ejemplo sintético autorizado."""
+    from advanced.matrix import build_matrix
+    return build_matrix(DEMO)
+
+@app.get("/api/comparison-demo")
+def comparison_demo():
+    """Comparación controlada entre tres casos sintéticos del Hackathon."""
+    from advanced.matrix import case_library
+    return {"cases":case_library(DEMO),"model_invocations":0}
 
 @app.post("/api/analyze")
 def analyze(payload:RequestData):
@@ -272,8 +284,10 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <p class="notice">Las observaciones proceden de reglas heurísticas y requieren validación de un investigador.</p>
 <div class="actions"><button class="download" onclick="advancedDemo()">Analizar fuentes locales (V1.2)</button></div>
 <div id="advanced" class="notice">Recuperación TF-IDF sobre criterios internos sintéticos. Sin LLM remoto.</div>
+<div class="actions"><button class="download" onclick="matrixDemo()">Matriz de coherencia V1.3</button><button class="download" onclick="compareCases()">Comparar 3 casos</button></div>
+<div id="matrix" class="notice">Matriz de siete relaciones; no asigna un puntaje ni certifica la investigación.</div>
 </section></div>
-<footer>© PABLO JOSE GUERRERO · INVESTIG-IA · 2026 · Prototipo independiente</footer></main>
+<footer>© PABLO JOSE GUERRERO · Red CTII.AI · INVESTIG-IA · 2026</footer></main>
 <script>
 let project=null;
 const labels={title:"Tema",problem:"Problema",question:"Pregunta central",general_objective:"Objetivo general",specific_objectives:"Objetivos específicos",category_problem:"Categoría problema",category_solution:"Categoría solución",analysis_unit:"Unidad de análisis",context:"Contexto",academic_level:"Nivel académico",research_type:"Tipo de investigación",design:"Diseño",methodology:"Metodología",instruments:"Instrumentos"};
@@ -301,6 +315,35 @@ try{
  passages.map(p=>'<div class="finding revisar"><b>Fuente: '+esc(p.source)+' · '+esc(p.citation_id)+'</b><p>'+esc(p.text.slice(0,500))+'</p></div>').join('')+
  '<p>Validación humana obligatoria. No se invocaron modelos externos.</p>';
 }catch(e){target.textContent='No fue posible completar análisis documental: '+e.message;}
+}
+async function matrixDemo(){
+ const target=document.querySelector('#matrix');
+ target.textContent='Consultando matriz...';
+ try{
+  const r=await fetch('/api/matrix-demo');if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  target.innerHTML='<h3>Matriz de trazabilidad V1.3</h3>'+
+   '<p>'+esc(d.limitations)+'</p>'+
+   '<div class="stat">'+Object.entries(d.summary).map(([k,v])=>'<span>'+esc(k.replace('_',' '))+': '+v+'</span>').join('')+'</div>'+
+   d.edges.map(x=>'<div class="finding '+(x.state==='alerta'?'inconsistente':'revisar')+
+   '"><b>'+esc(x.id+' · '+x.title)+'</b><p><b>Estado:</b> '+esc(x.state.replace('_',' '))+
+   '</p><p><b>Evidencia:</b> '+esc(x.evidence)+'</p><p>'+esc(x.recommendation)+'</p></div>').join('');
+ }catch(e){target.textContent='Error de matriz: '+e.message;}
+}
+async function compareCases(){
+ const target=document.querySelector('#matrix');
+ target.textContent='Comparando casos sintéticos...';
+ try{
+  const r=await fetch('/api/comparison-demo');if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  target.innerHTML='<h3>Comparación de tres casos sintéticos</h3><p>Ejemplos con diferencias controladas; sin IA externa.</p>'+
+  d.cases.map(c=>'<div class="finding revisar"><b>'+esc(c.label)+'</b><p>'+
+  'Evidencia parcial: '+c.matrix.summary.evidencia_parcial+' · Revisar: '+c.matrix.summary.revisar+
+  ' · Alertas: '+c.matrix.summary.alerta+'</p>'+
+  c.matrix.edges.filter(x=>x.state==='alerta').map(x=>'<p><b>'+esc(x.id)+':</b> '+esc(x.evidence)+'</p>').join('')+
+  '</div>').join('')+
+  '<p>Estos conteos son estados de reglas, no una medida cuantitativa de calidad científica.</p>';
+ }catch(e){target.textContent='Error en comparación: '+e.message;}
 }
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 init();
