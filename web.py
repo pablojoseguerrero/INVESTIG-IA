@@ -17,7 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="INVESTIG-IA", version="1.3.0", docs_url="/api/docs")
+app = FastAPI(title="INVESTIG-IA", version="1.4.0", docs_url="/api/docs")
 DEMO_ONLY = os.getenv("PUBLIC_DEMO_ONLY", "1") == "1"
 
 DEMO = {
@@ -199,7 +199,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status":"ok","project":"INVESTIG-IA","version":"1.3.0",
+    return {"status":"ok","project":"INVESTIG-IA","version":"1.4.0",
             "public_demo_only":DEMO_ONLY,"requires_credentials":False}
 
 @app.get("/api/demo")
@@ -223,6 +223,12 @@ def comparison_demo():
     """Comparación controlada entre tres casos sintéticos del Hackathon."""
     from advanced.matrix import case_library
     return {"cases":case_library(DEMO),"model_invocations":0}
+
+@app.get("/api/benchmark-demo")
+def benchmark_demo():
+    """Valida reglas heurísticas con expectativas sintéticas fijas, NO con evaluación experta."""
+    from advanced.benchmark import evaluate_cases
+    return evaluate_cases()
 
 @app.post("/api/analyze")
 def analyze(payload:RequestData):
@@ -286,6 +292,8 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <div id="advanced" class="notice">Recuperación TF-IDF sobre criterios internos sintéticos. Sin LLM remoto.</div>
 <div class="actions"><button class="download" onclick="matrixDemo()">Matriz de coherencia V1.3</button><button class="download" onclick="compareCases()">Comparar 3 casos</button></div>
 <div id="matrix" class="notice">Matriz de siete relaciones; no asigna un puntaje ni certifica la investigación.</div>
+<div class="actions"><button class="download" onclick="benchmarkDemo()">Evaluación técnica V1.4</button></div>
+<div id="benchmark" class="notice">Pruebas sintéticas etiquetadas; no son resultados de campo ni validación por expertos.</div>
 </section></div>
 <footer>© PABLO JOSE GUERRERO · Red CTII.AI · INVESTIG-IA · 2026</footer></main>
 <script>
@@ -344,6 +352,22 @@ async function compareCases(){
   '</div>').join('')+
   '<p>Estos conteos son estados de reglas, no una medida cuantitativa de calidad científica.</p>';
  }catch(e){target.textContent='Error en comparación: '+e.message;}
+}
+async function benchmarkDemo(){
+ const target=document.querySelector('#benchmark');target.textContent='Ejecutando casos de prueba sintéticos...';
+ try{
+  const r=await fetch('/api/benchmark-demo');
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json(),m=d.metrics,c=d.confusion_matrix;
+  const asPct=n=>n===null?'N/A':(100*n).toFixed(1)+'%';
+  target.innerHTML='<h3>Validación técnica V1.4</h3><p>'+esc(d.disclaimer)+'</p>'+
+  '<div class="stat"><span>Precisión: '+asPct(m.precision)+'</span><span>Recall: '+asPct(m.recall)+'</span><span>F1: '+asPct(m.f1)+'</span></div>'+
+  '<p><b>Confusión:</b> TP '+c.TP+', FP '+c.FP+', TN '+c.TN+', FN '+c.FN+'</p>'+
+  d.cases.map(x=>'<div class="finding '+(x.correct?'coherente':'inconsistente')+
+  '"><b>'+esc(x.id+' · '+x.name)+'</b><p>Esperado: '+(x.expected_alert?'Alerta':'Sin alerta')+
+  ' · Detectado: '+(x.detected_alert?'Alerta':'Sin alerta')+
+  '</p><p>'+esc(x.rationale)+'</p></div>').join('');
+ }catch(e){target.textContent='Error de validación: '+e.message;}
 }
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 init();
