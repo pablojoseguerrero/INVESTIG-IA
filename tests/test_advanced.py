@@ -87,3 +87,14 @@ def test_llm_disabled_publicly(monkeypatch):
     monkeypatch.setenv("PUBLIC_DEMO_ONLY","1")
     with pytest.raises(RuntimeError):
         evaluate(DEMO,[])
+
+
+def test_advanced_public_endpoint():
+    from fastapi.testclient import TestClient
+    from web import app
+    r=TestClient(app).get("/api/advanced-demo")
+    assert r.status_code == 200
+    data=r.json()
+    assert data["generative"]["mode"] == "disabled"
+    assert data["retrieval"]["method"] == "tfidf_local"
+    assert data["deterministic"]["observations"]
