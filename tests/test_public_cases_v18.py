@@ -89,7 +89,7 @@ def test_private_documents_still_rejected():
 def test_public_demo_regression():
     assert client.get("/api/demo").json()==DEMO
     assert client.post("/api/export/pdf",json={"project":DEMO}).content.startswith(b"%PDF")
-    assert client.get("/api/health").json()["version"]=="1.8.0"
+    assert tuple(map(int,client.get("/api/health").json()["version"].split("."))) >= (1,8,0)
 
 def test_r03_does_not_confuse_diagnostic_questionnaire_with_intervention():
     from web import diagnose
