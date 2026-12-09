@@ -2,7 +2,7 @@
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
 **Proyecto:** Hackathon Khipus.ai · **Red:** CTII.AI  
-**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.7 (diagnóstico + validación + pipeline privado de IA controlado)
+**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.8 (laboratorio interactivo de tres casos + diagnósticos y exportaciones)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
 
@@ -11,7 +11,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - Interfaz web **FastAPI** y endpoints documentados en `/api/docs`.
 - Cinco criterios de coherencia: completitud; relación pregunta/objetivo; alcance propositivo; categoría problema/objetivo; instrumentos/metodología.
 - Cuatro etapas lógicas: extracción, análisis metodológico, consulta documental y auditoría.
-- Caso de estudio **sintético** integrado. El modo público evita procesar documentos reales y no necesita claves de API.
+- Casos de estudio **sintéticos** predefinidos. El modo público evita procesar documentos reales y no necesita claves de API.
 - Exportación de resultados en PDF, DOCX y JSON.
 - **V1.2:** botón «Analizar fuentes locales» con TF-IDF y citas rastreables sobre criterios sintéticos; modo LLM opcional para laboratorio privado.
 - **V1.3:** matriz de siete relaciones, evidencia parcial/no concluyente, alertas metodológicas y comparación entre tres escenarios sintéticos.
@@ -19,6 +19,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - **V1.5:** rúbrica de evaluación ciega, plantillas locales de valoración independiente, comprobación de evidencias, concordancia interevaluador y kappa de Cohen.
 - **V1.6:** filtro de citas y formato para respuestas de IA, cinco escenarios simulados de auditoría y autorización explícita de llamadas privadas a LLM.
 - **V1.7:** pipeline privado completo del caso sintético, control de evidencias y pruebas de contrato del SDK con proveedor simulado, sin habilitar llamadas a LLM en Render.
+- **V1.8:** selección de tres casos sintéticos, diagnóstico de cada proyecto y exportaciones independientes PDF/DOCX/JSON; mejora de la regla R03 para diferenciar intervención de diagnóstico.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
 **Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. La capa V1.2 incorpora recuperación documental local TF-IDF y un conector LLM opcional para laboratorio privado, cuya ejecución remota todavía requiere validación. El repositorio muestra de manera segura el núcleo verificable del proyecto.
@@ -68,13 +69,19 @@ El endpoint público `/api/llm-status` y el botón **Estado de integración V1.7
 
 [Arquitectura del pipeline V1.7](docs/PIPELINE_LLM_V1.7.md)
 
+## Laboratorio interactivo V1.8
+
+La aplicación pública incorpora un selector de **tres proyectos sintéticos**. El docente puede analizar un proyecto con inconsistencia, otro con objetivo corregido y un tercero con información incompleta; todos disponen de sus propias descargas PDF, Word y JSON. El visitante no puede subir o escribir datos académicos reales en estos endpoints.
+
+Consulta la [guía de uso V1.8](docs/LABORATORIO_CASOS_V1.8.md).
+
 ## Acceso a la aplicación
 
 **Demo pública:** https://investig-ia-demo.onrender.com/
 
 ## Despliegue
 
-El repositorio incluye `Dockerfile` y `render.yaml` para desplegar en Render con `PUBLIC_DEMO_ONLY=1`. No agregues claves ni documentos privados. La aplicación pública solo procesa el ejemplo sintético.
+El repositorio incluye `Dockerfile` y `render.yaml` para desplegar en Render con `PUBLIC_DEMO_ONLY=1`. No agregues claves ni documentos privados. La aplicación pública solo procesa los ejemplos sintéticos permitidos.
 
 ## Limitaciones
 
