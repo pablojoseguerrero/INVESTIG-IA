@@ -206,6 +206,12 @@ def health():
 def demo():
     return DEMO
 
+@app.get("/api/advanced-demo")
+def advanced_demo():
+    """Lectura documental sobre un corpus SINTÉTICO fijo, sin modelos ni datos privados."""
+    from advanced.engine import workflow
+    return workflow(DEMO)
+
 @app.post("/api/analyze")
 def analyze(payload:RequestData):
     d=prepared(payload)
@@ -263,7 +269,10 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <p class="notice">Los campos son de solo lectura. La edición y la carga de documentos reales están bloqueadas en este modo.</p></section>
 <section class="panel"><h2>02 · Diagnóstico</h2><div id="results"><p>Ejecuta el análisis para visualizar los cinco criterios y las recomendaciones.</p></div>
 <div class="actions"><button class="download" onclick="download('pdf')">Descargar PDF</button><button class="download" onclick="download('docx')">Descargar Word</button><button class="download" onclick="download('json')">Descargar JSON</button></div>
-<p class="notice">Las observaciones proceden de reglas heurísticas y requieren validación de un investigador.</p></section></div>
+<p class="notice">Las observaciones proceden de reglas heurísticas y requieren validación de un investigador.</p>
+<div class="actions"><button class="download" onclick="advancedDemo()">Analizar fuentes locales (V1.2)</button></div>
+<div id="advanced" class="notice">Recuperación TF-IDF sobre criterios internos sintéticos. Sin LLM remoto.</div>
+</section></div>
 <footer>© PABLO JOSE GUERRERO · INVESTIG-IA · 2026 · Prototipo independiente</footer></main>
 <script>
 let project=null;
@@ -276,6 +285,23 @@ try{const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'a
 if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json(),d=data.diagnostic;
 document.querySelector('#results').innerHTML='<div class="stat">'+Object.entries(d.summary).map(([k,v])=>'<span>'+esc(k)+': '+v+'</span>').join('')+'</div>'+d.findings.map(f=>'<div class="finding '+(f.status==='Coherente'?'coherente':f.status==='Revisar'?'revisar':'inconsistente')+'"><h3>'+esc(f.code+' · '+f.criterion)+' — '+esc(f.status)+'</h3><p><b>Evidencia:</b> '+esc(f.evidence)+'</p><p><b>Análisis:</b> '+esc(f.explanation)+'</p><p><b>Recomendación:</b> '+esc(f.recommendation)+'</p></div>').join('');
 }catch(e){document.querySelector('#results').textContent='Error: '+e.message;}finally{b.disabled=false;}}
+async function advancedDemo(){
+const target=document.querySelector('#advanced');
+target.textContent='Analizando fuentes locales...';
+try{
+ const r=await fetch('/api/advanced-demo');
+ if(!r.ok)throw Error('HTTP '+r.status);
+ const d=await r.json();
+ const passages=d.retrieval.passages || [];
+ const observations=d.deterministic.observations || [];
+ target.innerHTML='<h3>V1.2 · Recuperación documental local</h3>'+
+ '<p>Método: TF-IDF. Fuentes: criterios internos sintéticos. No equivale a RAG con embeddings.</p>'+
+ '<p><b>Hallazgos:</b> '+observations.length+' · <b>Fragmentos recuperados:</b> '+passages.length+'</p>'+
+ observations.map(x=>'<div class="finding inconsistente"><b>'+esc(x.criterion)+'</b><p>Evidence: '+esc(x.evidence)+'</p><p>'+esc(x.recommendation)+'</p></div>').join('')+
+ passages.map(p=>'<div class="finding revisar"><b>Fuente: '+esc(p.source)+' · '+esc(p.citation_id)+'</b><p>'+esc(p.text.slice(0,500))+'</p></div>').join('')+
+ '<p>Validación humana obligatoria. No se invocaron modelos externos.</p>';
+}catch(e){target.textContent='No fue posible completar análisis documental: '+e.message;}
+}
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 init();
 </script></body></html>"""
