@@ -17,7 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="INVESTIG-IA", version="1.6.0", docs_url="/api/docs")
+app = FastAPI(title="INVESTIG-IA", version="1.7.0", docs_url="/api/docs")
 DEMO_ONLY = os.getenv("PUBLIC_DEMO_ONLY", "1") == "1"
 
 DEMO = {
@@ -199,7 +199,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status":"ok","project":"INVESTIG-IA","version":"1.6.0",
+    return {"status":"ok","project":"INVESTIG-IA","version":"1.7.0",
             "public_demo_only":DEMO_ONLY,"requires_credentials":False}
 
 @app.get("/api/demo")
@@ -252,6 +252,22 @@ def llm_audit_demo():
     """Demostración de filtros con respuestas prediseñadas. Sin LLM ni textos privados."""
     from advanced.llm_audit import evaluate_mock_suite
     return evaluate_mock_suite(DEMO)
+
+@app.get("/api/llm-status")
+def llm_status():
+    """Capacidades documentadas; no consulta secretos ni hace solicitudes externas."""
+    return {
+        "version":"1.7",
+        "public_mode":"synthetic_only",
+        "live_llm_enabled":False,
+        "private_pipeline_implemented":True,
+        "provider_contract_tested_with_mock":True,
+        "real_provider_verified":False,
+        "supported_demo_features":["five_rules","matrix","local_tfidf",
+                                   "benchmark","expert_validation_protocol",
+                                   "simulated_llm_audit","pdf_docx_json"],
+        "message":"La conexión privada requiere consentimiento y credenciales propias. No hay llamadas a LLM en Render."
+    }
 
 @app.post("/api/analyze")
 def analyze(payload:RequestData):
@@ -321,6 +337,8 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <div id="expert" class="notice">Rúbrica y ruta de evaluación independiente. No hay dictámenes expertos aún.</div>
 <div class="actions"><button class="download" onclick="llmAuditDemo()">Auditoría de respuestas IA V1.6</button></div>
 <div id="llm-audit" class="notice">Prueba con respuestas simuladas. No se invoca ningún modelo externo.</div>
+<div class="actions"><button class="download" onclick="llmStatus()">Estado de integración V1.7</button></div>
+<div id="llm-status" class="notice">La conexión al modelo está aislada del entorno público.</div>
 </section></div>
 <footer>© PABLO JOSE GUERRERO · Red CTII.AI · INVESTIG-IA · 2026</footer></main>
 <script>
@@ -423,6 +441,18 @@ async function llmAuditDemo(){
     '"><b>'+esc(x.id+' · '+x.label)+'</b><p>Observaciones provisionalmente aceptadas: '+x.accepted_count+
     ' · rechazadas: '+x.rejected_count+'</p><p>'+esc(x.decision_reasons.join(', ')||'Evidencia localizada; revisión humana necesaria')+'</p></div>').join('')+
   '<p>Ninguna aceptación demuestra validez conceptual. La aplicación no envía datos a proveedores externos.</p>';
+ }catch(e){target.textContent='Error: '+e.message;}
+}
+async function llmStatus(){
+ const target=document.querySelector('#llm-status');
+ target.textContent='Consultando capacidades...';
+ try{
+  const r=await fetch('/api/llm-status');if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  target.innerHTML='<h3>V1.7 · Integración de IA en laboratorio privado</h3>'+
+  '<p>'+esc(d.message)+'</p>'+
+  '<div class="stat"><span>Pipeline privado: implementado</span><span>Pruebas SDK: cliente simulado</span><span>Modelo real: no verificado</span></div>'+
+  '<p>El docente puede continuar utilizando el diagnóstico sintético y las descargas originales.</p>';
  }catch(e){target.textContent='Error: '+e.message;}
 }
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
