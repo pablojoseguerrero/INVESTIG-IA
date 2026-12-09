@@ -2,7 +2,7 @@
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
 **Proyecto:** Hackathon Khipus.ai · **Red:** CTII.AI  
-**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.6 (diagnóstico + evaluación + auditoría simulada de respuestas generativas)
+**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.7 (diagnóstico + validación + pipeline privado de IA controlado)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
 
@@ -18,6 +18,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - **V1.4:** nueve casos sintéticos etiquetados, tabla TP/FP/TN/FN y métricas de precisión, recall y F1 de la regla M06.
 - **V1.5:** rúbrica de evaluación ciega, plantillas locales de valoración independiente, comprobación de evidencias, concordancia interevaluador y kappa de Cohen.
 - **V1.6:** filtro de citas y formato para respuestas de IA, cinco escenarios simulados de auditoría y autorización explícita de llamadas privadas a LLM.
+- **V1.7:** pipeline privado completo del caso sintético, control de evidencias y pruebas de contrato del SDK con proveedor simulado, sin habilitar llamadas a LLM en Render.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
 **Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. La capa V1.2 incorpora recuperación documental local TF-IDF y un conector LLM opcional para laboratorio privado, cuya ejecución remota todavía requiere validación. El repositorio muestra de manera segura el núcleo verificable del proyecto.
@@ -60,6 +61,12 @@ La aplicación incluye el botón **Protocolo de validación V1.5**, que presenta
 La interfaz incorpora **Auditoría de respuestas IA V1.6** con cinco ejemplos *simulados*: cita válida, cita inventada, intento de inyección textual, estructura incorrecta y salida mixta. **No se invoca un modelo externo en Render.** El módulo privado solicita consentimiento explícito antes de enviar el caso sintético a una API compatible.
 
 [Documentación de auditoría V1.6](docs/AUDITORIA_LLM_V1.6.md)
+
+## Laboratorio privado de IA V1.7
+
+El endpoint público `/api/llm-status` y el botón **Estado de integración V1.7** informan de las capacidades implementadas, sin ejecutar modelos externos. El flujo privado solo acepta el caso sintético y exige `--llm --authorize-external-processing`, credenciales propias y `PUBLIC_DEMO_ONLY=0`. La conexión con un modelo real continúa pendiente de verificación.
+
+[Arquitectura del pipeline V1.7](docs/PIPELINE_LLM_V1.7.md)
 
 ## Acceso a la aplicación
 
