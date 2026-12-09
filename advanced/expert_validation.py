@@ -93,7 +93,7 @@ def _cohen_kappa(pairs:list[tuple[str,str]]) -> float | None:
     observed=sum(x==y for x,y in pairs)/n
     expected=sum((a[z]/n)*(b[z]/n) for z in VALID_LABELS)
     if expected==1:
-        return 1.0 if observed==1 else None
+        return None  # kappa indefinido sin variación en etiquetas
     return round((observed-expected)/(1-expected),4)
 
 def agreement_report(ratings:list[Rating],case_ids:set[str],rater_a:str,rater_b:str) -> dict:
