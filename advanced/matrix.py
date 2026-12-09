@@ -92,7 +92,8 @@ def build_matrix(project: dict) -> dict:
     study=normalize(str(p["research_type"]))
     if "sin implement" in study:
         triggers=("implementar","aplicar la estrategia","evaluar el impacto","medir el impacto",
-                  "ejecutar la intervencion","pretest","postest")
+                  "ejecutar la intervencion","comprobar la efectividad",
+                  "evaluar la eficacia","medir los efectos","pretest","postest")
         matched=[]
         for i,text in enumerate(objectives,1):
             normalized=normalize(text)
