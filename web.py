@@ -17,7 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="INVESTIG-IA", version="1.7.0", docs_url="/api/docs")
+app = FastAPI(title="INVESTIG-IA", version="1.8.0", docs_url="/api/docs")
 DEMO_ONLY = os.getenv("PUBLIC_DEMO_ONLY", "1") == "1"
 
 DEMO = {
@@ -199,7 +199,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status":"ok","project":"INVESTIG-IA","version":"1.7.0",
+    return {"status":"ok","project":"INVESTIG-IA","version":"1.8.0",
             "public_demo_only":DEMO_ONLY,"requires_credentials":False}
 
 @app.get("/api/demo")
@@ -269,6 +269,51 @@ def llm_status():
         "message":"La conexión privada requiere consentimiento y credenciales propias. No hay llamadas a LLM en Render."
     }
 
+@app.get("/api/cases")
+def cases_catalog():
+    from advanced.demo_cases import list_cases
+    return {"cases":list_cases(DEMO),"model_invocations":0,"public_synthetic_only":True}
+
+@app.get("/api/cases/{case_id}")
+def case_detail(case_id:str):
+    from advanced.demo_cases import get_case
+    try:
+        return get_case(case_id,DEMO)
+    except KeyError:
+        raise HTTPException(404,"Caso sintético no disponible")
+
+@app.get("/api/analyze-case/{case_id}")
+def analyze_case(case_id:str):
+    from advanced.demo_cases import get_case
+    try:
+        sample=get_case(case_id,DEMO)
+    except KeyError:
+        raise HTTPException(404,"Caso sintético no disponible")
+    result=diagnose(sample)
+    return {"case_id":case_id,"diagnostic":result,"model_invocations":0,
+            "method":"heuristic_only","human_review_required":True}
+
+@app.get("/api/export-case/{case_id}/{format}")
+def export_case(case_id:str,format:str):
+    from advanced.demo_cases import get_case
+    try:
+        sample=get_case(case_id,DEMO)
+    except KeyError:
+        raise HTTPException(404,"Caso sintético no disponible")
+    d=diagnose(sample)
+    if format=="pdf":
+        return Response(make_pdf(d),media_type="application/pdf",
+                        headers={"Content-Disposition":f'attachment; filename="INVESTIG-IA_{case_id}.pdf"'})
+    if format=="docx":
+        return Response(make_docx(d),
+                        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        headers={"Content-Disposition":f'attachment; filename="INVESTIG-IA_{case_id}.docx"'})
+    if format=="json":
+        return Response(json.dumps(d,indent=2,ensure_ascii=False),
+                        media_type="application/json",
+                        headers={"Content-Disposition":f'attachment; filename="INVESTIG-IA_{case_id}.json"'})
+    raise HTTPException(404,"Formato no disponible")
+
 @app.post("/api/analyze")
 def analyze(payload:RequestData):
     d=prepared(payload)
@@ -307,7 +352,7 @@ h1{font-size:clamp(28px,5vw,46px);line-height:1.14;margin:0 0 14px}h2{margin:0 0
 p{color:#b6c9d5;line-height:1.65}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .panel{border:1px solid #23425b;background:#0d2034;border-radius:21px;padding:24px}
 label{display:block;margin:12px 0 5px;font-weight:650;font-size:13px;color:#adc2d5}
-input,textarea{width:100%;padding:11px 12px;background:#061625;border:1px solid #35516a;border-radius:10px;color:#edf7ff;font:inherit;font-size:14px}
+select{width:100%;padding:12px;background:#061625;color:#edf7ff;border:1px solid #35516a;border-radius:10px;font:inherit}input,textarea{width:100%;padding:11px 12px;background:#061625;border:1px solid #35516a;border-radius:10px;color:#edf7ff;font:inherit;font-size:14px}
 textarea{resize:vertical;min-height:78px}button{padding:12px 20px;border-radius:11px;border:0;background:linear-gradient(110deg,#26dabd,#5b9bf5);color:#07223c;font-weight:800;cursor:pointer}
 button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .download{background:#203d54;color:white;border:1px solid #3c6380}.notice{font-size:13px;color:#9bafbb;margin-top:12px}
@@ -320,7 +365,19 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 @media(max-width:840px){.two{grid-template-columns:1fr}.hero{padding:22px}header{flex-wrap:wrap}}
 </style></head><body><main>
 <header><div class="brand"><div class="mark">IA</div>INVESTIG-IA</div><div class="tag">Hackathon Khipus.ai · AI for Social Good</div></header>
-<section class="hero"><h1>Diagnóstico de coherencia investigativa</h1><p>Una herramienta de apoyo para revisar la correspondencia entre preguntas, objetivos, categorías y metodología. Esta versión pública trabaja solo con un <b>caso sintético</b>, sin enviar información a servicios externos.</p></section>
+<section class="hero"><h1>Diagnóstico de coherencia investigativa</h1><p>Una herramienta de apoyo para revisar la correspondencia entre preguntas, objetivos, categorías y metodología. Esta versión pública trabaja con <b>casos sintéticos predefinidos</b>, sin enviar información a servicios externos.</p></section>
+<section class="panel" style="margin-bottom:20px"><h2>Laboratorio interactivo de casos sintéticos · V1.8</h2>
+<p>Selecciona uno de los tres proyectos de ejemplo. Podrás consultar su diagnóstico y descargar un informe independiente. Ningún campo permite enviar trabajos personales.</p>
+<label for="case-select">Seleccionar proyecto de demostración</label>
+<select id="case-select" aria-label="Caso sintético"></select>
+<p class="notice" id="case-description">Selecciona un caso para comenzar.</p>
+<div class="actions">
+<button onclick="runSelectedCase()">Analizar caso seleccionado</button>
+<button class="download" onclick="downloadSelectedCase('pdf')">PDF del caso</button>
+<button class="download" onclick="downloadSelectedCase('docx')">Word del caso</button>
+<button class="download" onclick="downloadSelectedCase('json')">JSON del caso</button></div>
+<div id="case-results" aria-live="polite"><p class="notice">Aquí aparecerá el diagnóstico del caso seleccionado.</p></div>
+</section>
 <div class="two"><section class="panel"><h2>01 · Proyecto de demostración</h2><div id="fields"></div>
 <div class="actions"><button id="analyze" onclick="analyze()">Analizar demostración</button></div>
 <p class="notice">Los campos son de solo lectura. La edición y la carga de documentos reales están bloqueadas en este modo.</p></section>
@@ -343,6 +400,50 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <footer>© PABLO JOSE GUERRERO · Red CTII.AI · INVESTIG-IA · 2026</footer></main>
 <script>
 let project=null;
+const allowedCaseIds=new Set(['inconsistencia','corregido','incompleto']);
+async function initCases(){
+ try{
+  const r=await fetch('/api/cases');if(!r.ok)throw Error('HTTP '+r.status);
+  const data=await r.json();
+  const sel=document.querySelector('#case-select');
+  sel.innerHTML=data.cases.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.label)+'</option>').join('');
+  sel.onchange=()=>{
+   const item=data.cases.find(x=>x.id===sel.value);
+   document.querySelector('#case-description').textContent=item?item.description:'Caso no disponible';
+   document.querySelector('#case-results').innerHTML='<p class="notice">Ejecuta el diagnóstico del caso seleccionado.</p>';
+  };
+  sel.onchange();
+ }catch(e){document.querySelector('#case-description').textContent='No se pudo cargar el catálogo: '+e.message;}
+}
+function selectedCaseId(){
+ const id=document.querySelector('#case-select').value;
+ if(!allowedCaseIds.has(id))throw Error('Caso no autorizado');
+ return id;
+}
+async function runSelectedCase(){
+ const target=document.querySelector('#case-results');
+ target.textContent='Ejecutando diagnóstico...';
+ try{
+  const id=selectedCaseId(),r=await fetch('/api/analyze-case/'+encodeURIComponent(id));
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const d=(await r.json()).diagnostic;
+  target.innerHTML='<div class="stat">'+Object.entries(d.summary).map(([k,v])=>'<span>'+esc(k)+': '+v+'</span>').join('')+'</div>'+
+  d.findings.map(f=>'<div class="finding '+(f.status==='Coherente'?'coherente':f.status==='Revisar'?'revisar':'inconsistente')+
+  '"><h3>'+esc(f.code+' · '+f.criterion+' — '+f.status)+'</h3><p><b>Evidencia:</b> '+esc(f.evidence)+
+  '</p><p><b>Recomendación:</b> '+esc(f.recommendation)+'</p></div>').join('')+
+  '<p class="notice">Resultado heurístico orientativo, no validación científica.</p>';
+ }catch(e){target.textContent='Error: '+e.message;}
+}
+function downloadSelectedCase(format){
+ try{
+  const id=selectedCaseId();
+  if(!['pdf','docx','json'].includes(format))throw Error('Formato inválido');
+  const link=document.createElement('a');
+  link.href='/api/export-case/'+encodeURIComponent(id)+'/'+format;
+  link.download='INVESTIG-IA_'+id+'.'+format;document.body.appendChild(link);link.click();link.remove();
+ }catch(e){document.querySelector('#case-results').textContent='Error: '+e.message;}
+}
+
 const labels={title:"Tema",problem:"Problema",question:"Pregunta central",general_objective:"Objetivo general",specific_objectives:"Objetivos específicos",category_problem:"Categoría problema",category_solution:"Categoría solución",analysis_unit:"Unidad de análisis",context:"Contexto",academic_level:"Nivel académico",research_type:"Tipo de investigación",design:"Diseño",methodology:"Metodología",instruments:"Instrumentos"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function init(){let r=await fetch('/api/demo');project=await r.json();
@@ -456,5 +557,5 @@ async function llmStatus(){
  }catch(e){target.textContent='Error: '+e.message;}
 }
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
-init();
+init();initCases();
 </script></body></html>"""
