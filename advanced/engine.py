@@ -21,8 +21,8 @@ def chunk_document(text: str, size: int = 950, overlap: int = 120) -> list[tuple
     """Fragmentos textuales con posiciones rastreables, conservando los saltos originales."""
     if not 0 <= overlap < size or size < 100:
         raise ValueError("Tamaño y solapamiento inválidos.")
-    text = str(text).strip()
-    if not text:
+    text = str(text)
+    if not text.strip():
         return []
     spans = []
     start = 0
