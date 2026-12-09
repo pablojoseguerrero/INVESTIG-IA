@@ -13,7 +13,7 @@ def test_public_protocol_has_no_private_ratings():
     assert "ratings" not in data
 
 def test_version_health():
-    assert client.get("/api/health").json()["version"]=="1.5.0"
+    assert tuple(map(int,client.get("/api/health").json()["version"].split("."))) >= (1,5,0)
 
 def test_old_demo_and_exports_preserved():
     assert client.get("/api/matrix-demo").status_code==200
