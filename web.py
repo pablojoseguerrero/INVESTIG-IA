@@ -14,10 +14,10 @@ import re
 import unicodedata
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, Response, FileResponse
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="INVESTIG-IA", version="1.8.0", docs_url="/api/docs")
+app = FastAPI(title="INVESTIG-IA", version="1.9.0", docs_url="/api/docs")
 DEMO_ONLY = os.getenv("PUBLIC_DEMO_ONLY", "1") == "1"
 
 DEMO = {
@@ -197,9 +197,16 @@ def make_docx(d):
 def home():
     return HTML
 
+@app.get("/assets/local_lab.js", include_in_schema=False)
+def local_lab_asset():
+    """Código verificable de diagnóstico local; nunca envía entradas al servidor."""
+    return FileResponse(Path(__file__).parent/"assets"/"local_lab.js",
+                        media_type="application/javascript",
+                        headers={"Cache-Control":"no-store"})
+
 @app.get("/api/health")
 def health():
-    return {"status":"ok","project":"INVESTIG-IA","version":"1.8.0",
+    return {"status":"ok","project":"INVESTIG-IA","version":"1.9.0",
             "public_demo_only":DEMO_ONLY,"requires_credentials":False}
 
 @app.get("/api/demo")
@@ -363,6 +370,15 @@ button:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:10px;flex-wrap
 .coherente{border-left:4px solid #25c8ac}.revisar{border-left:4px solid #edb950}.inconsistente{border-left:4px solid #f77d7d}
 footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 @media(max-width:840px){.two{grid-template-columns:1fr}.hero{padding:22px}header{flex-wrap:wrap}}
+@media print {
+ body{background:#fff;color:#111}
+ main>header,main>.hero,main>section:not(#local-lab),main>.two,main>footer{display:none!important}
+ #local-lab{background:#fff;color:#111;border:none;padding:0}
+ #local-fields,#local-lab .actions,#local-lab>.notice{display:none!important}
+ #local-results,.finding{color:#111!important;background:#fff!important}
+ #local-results p,.finding p{color:#222!important}
+ #local-results .stat span{background:#eee!important;color:#111!important}
+}
 </style></head><body><main>
 <header><div class="brand"><div class="mark">IA</div>INVESTIG-IA</div><div class="tag">Hackathon Khipus.ai · AI for Social Good</div></header>
 <section class="hero"><h1>Diagnóstico de coherencia investigativa</h1><p>Una herramienta de apoyo para revisar la correspondencia entre preguntas, objetivos, categorías y metodología. Esta versión pública trabaja con <b>casos sintéticos predefinidos</b>, sin enviar información a servicios externos.</p></section>
@@ -377,6 +393,19 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <button class="download" onclick="downloadSelectedCase('docx')">Word del caso</button>
 <button class="download" onclick="downloadSelectedCase('json')">JSON del caso</button></div>
 <div id="case-results" aria-live="polite"><p class="notice">Aquí aparecerá el diagnóstico del caso seleccionado.</p></div>
+</section>
+<section id="local-lab" class="panel" style="margin-bottom:20px" aria-labelledby="local-title">
+<h2 id="local-title">Laboratorio privado en tu navegador · V1.9</h2>
+<p>Escribe los componentes de tu propia investigación y obtén una revisión heurística inicial <b>sin transmitir el contenido al servidor</b>. No utiliza IA generativa y no conserva el texto al cerrar la página. Evita introducir información sensible en equipos compartidos.</p>
+<div id="local-fields"></div>
+<div class="actions">
+<button id="local-run" type="button">Analizar localmente</button>
+<button id="local-download" class="download" type="button">Descargar JSON local</button>
+<button id="local-print" class="download" type="button">Imprimir / guardar PDF</button>
+<button id="local-reset" class="download" type="button">Limpiar todo</button>
+</div>
+<div class="notice">Diagnóstico orientativo basado en cinco heurísticas locales. No hay validación por expertos ni envío a ningún modelo externo. El archivo JSON y el PDF impreso quedan bajo tu control.</div>
+<div id="local-results" aria-live="polite">Introduce la información de tu proyecto y selecciona Analizar localmente.</div>
 </section>
 <div class="two"><section class="panel"><h2>01 · Proyecto de demostración</h2><div id="fields"></div>
 <div class="actions"><button id="analyze" onclick="analyze()">Analizar demostración</button></div>
@@ -558,4 +587,4 @@ async function llmStatus(){
 }
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 init();initCases();
-</script></body></html>"""
+</script><script src="/assets/local_lab.js"></script></body></html>"""
