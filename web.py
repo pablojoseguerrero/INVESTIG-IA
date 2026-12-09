@@ -17,7 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="INVESTIG-IA", version="1.5.0", docs_url="/api/docs")
+app = FastAPI(title="INVESTIG-IA", version="1.6.0", docs_url="/api/docs")
 DEMO_ONLY = os.getenv("PUBLIC_DEMO_ONLY", "1") == "1"
 
 DEMO = {
@@ -199,7 +199,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status":"ok","project":"INVESTIG-IA","version":"1.5.0",
+    return {"status":"ok","project":"INVESTIG-IA","version":"1.6.0",
             "public_demo_only":DEMO_ONLY,"requires_credentials":False}
 
 @app.get("/api/demo")
@@ -246,6 +246,12 @@ def validation_protocol():
         "no_private_data_published":True,
         "warning":"Esta ruta describe un protocolo. No existen dictámenes de expertos publicados ni validados."
     }
+
+@app.get("/api/llm-audit-demo")
+def llm_audit_demo():
+    """Demostración de filtros con respuestas prediseñadas. Sin LLM ni textos privados."""
+    from advanced.llm_audit import evaluate_mock_suite
+    return evaluate_mock_suite(DEMO)
 
 @app.post("/api/analyze")
 def analyze(payload:RequestData):
@@ -313,6 +319,8 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <div id="benchmark" class="notice">Pruebas sintéticas etiquetadas; no son resultados de campo ni validación por expertos.</div>
 <div class="actions"><button class="download" onclick="expertProtocol()">Protocolo de validación V1.5</button></div>
 <div id="expert" class="notice">Rúbrica y ruta de evaluación independiente. No hay dictámenes expertos aún.</div>
+<div class="actions"><button class="download" onclick="llmAuditDemo()">Auditoría de respuestas IA V1.6</button></div>
+<div id="llm-audit" class="notice">Prueba con respuestas simuladas. No se invoca ningún modelo externo.</div>
 </section></div>
 <footer>© PABLO JOSE GUERRERO · Red CTII.AI · INVESTIG-IA · 2026</footer></main>
 <script>
@@ -400,6 +408,21 @@ async function expertProtocol(){
    '</p><p><b>Evidencia requerida:</b> '+esc(x.required_evidence)+'</p></div>').join('')+
    '<p><b>Procedimiento:</b></p><ol>'+d.process.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
    '<p>Evaluaciones externas completadas: '+d.expert_reviews_completed+'. No se aceptan datos privados en esta página.</p>';
+ }catch(e){target.textContent='Error: '+e.message;}
+}
+async function llmAuditDemo(){
+ const target=document.querySelector('#llm-audit');
+ target.textContent='Ejecutando auditoría de respuestas simuladas...';
+ try{
+  const r=await fetch('/api/llm-audit-demo');if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  target.innerHTML='<h3>V1.6 · Auditoría de salidas generativas SIMULADAS</h3>'+
+  '<p>'+esc(d.conclusion)+'</p>'+
+  '<p><b>Llamadas a LLM reales:</b> '+d.real_llm_calls+' · <b>Escenarios:</b> '+d.total_scenarios+'</p>'+
+  d.scenarios.map(x=>'<div class="finding '+(x.rejected_count?'revisar':'coherente')+
+    '"><b>'+esc(x.id+' · '+x.label)+'</b><p>Observaciones provisionalmente aceptadas: '+x.accepted_count+
+    ' · rechazadas: '+x.rejected_count+'</p><p>'+esc(x.decision_reasons.join(', ')||'Evidencia localizada; revisión humana necesaria')+'</p></div>').join('')+
+  '<p>Ninguna aceptación demuestra validez conceptual. La aplicación no envía datos a proveedores externos.</p>';
  }catch(e){target.textContent='Error: '+e.message;}
 }
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
