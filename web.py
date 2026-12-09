@@ -17,7 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="INVESTIG-IA", version="1.4.0", docs_url="/api/docs")
+app = FastAPI(title="INVESTIG-IA", version="1.5.0", docs_url="/api/docs")
 DEMO_ONLY = os.getenv("PUBLIC_DEMO_ONLY", "1") == "1"
 
 DEMO = {
@@ -199,7 +199,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {"status":"ok","project":"INVESTIG-IA","version":"1.4.0",
+    return {"status":"ok","project":"INVESTIG-IA","version":"1.5.0",
             "public_demo_only":DEMO_ONLY,"requires_credentials":False}
 
 @app.get("/api/demo")
@@ -229,6 +229,23 @@ def benchmark_demo():
     """Valida reglas heurísticas con expectativas sintéticas fijas, NO con evaluación experta."""
     from advanced.benchmark import evaluate_cases
     return evaluate_cases()
+
+@app.get("/api/validation-protocol")
+def validation_protocol():
+    """Publica la rúbrica y los requisitos, nunca las evaluaciones privadas."""
+    from advanced.expert_validation import RUBRIC,RUBRIC_VERSION
+    return {
+        "version":RUBRIC_VERSION,
+        "rubric":list(RUBRIC),
+        "process":["Preparar casos sintéticos y separar desarrollo/validación/reserva",
+                   "Entregar a dos evaluadores una plantilla sin etiquetas esperadas",
+                   "Registrar decisión, evidencia literal y justificación",
+                   "Calcular concordancia y listar desacuerdos sin resolverlos automáticamente",
+                   "Realizar adjudicación humana y documentar límites de validez"],
+        "expert_reviews_completed":0,
+        "no_private_data_published":True,
+        "warning":"Esta ruta describe un protocolo. No existen dictámenes de expertos publicados ni validados."
+    }
 
 @app.post("/api/analyze")
 def analyze(payload:RequestData):
@@ -294,6 +311,8 @@ footer{text-align:center;color:#829fb4;font-size:12px;margin-top:30px}
 <div id="matrix" class="notice">Matriz de siete relaciones; no asigna un puntaje ni certifica la investigación.</div>
 <div class="actions"><button class="download" onclick="benchmarkDemo()">Evaluación técnica V1.4</button></div>
 <div id="benchmark" class="notice">Pruebas sintéticas etiquetadas; no son resultados de campo ni validación por expertos.</div>
+<div class="actions"><button class="download" onclick="expertProtocol()">Protocolo de validación V1.5</button></div>
+<div id="expert" class="notice">Rúbrica y ruta de evaluación independiente. No hay dictámenes expertos aún.</div>
 </section></div>
 <footer>© PABLO JOSE GUERRERO · Red CTII.AI · INVESTIG-IA · 2026</footer></main>
 <script>
@@ -368,6 +387,20 @@ async function benchmarkDemo(){
   ' · Detectado: '+(x.detected_alert?'Alerta':'Sin alerta')+
   '</p><p>'+esc(x.rationale)+'</p></div>').join('');
  }catch(e){target.textContent='Error de validación: '+e.message;}
+}
+async function expertProtocol(){
+ const target=document.querySelector('#expert');target.textContent='Consultando protocolo...';
+ try{
+  const r=await fetch('/api/validation-protocol');if(!r.ok)throw Error('HTTP '+r.status);
+  const d=await r.json();
+  target.innerHTML='<h3>Protocolo de revisión experta V1.5</h3>'+
+   '<p>'+esc(d.warning)+'</p>'+
+   d.rubric.map(x=>'<div class="finding revisar"><b>'+esc(x.id+' · '+x.name)+'</b>'+
+   '<p>'+esc(x.definition)+'</p><p><b>Exclusiones:</b> '+esc(x.exclusions)+
+   '</p><p><b>Evidencia requerida:</b> '+esc(x.required_evidence)+'</p></div>').join('')+
+   '<p><b>Procedimiento:</b></p><ol>'+d.process.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+
+   '<p>Evaluaciones externas completadas: '+d.expert_reviews_completed+'. No se aceptan datos privados en esta página.</p>';
+ }catch(e){target.textContent='Error: '+e.message;}
 }
 async function download(kind){if(!project)return;let r=await fetch('/api/export/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project})});if(!r.ok){alert('Error exportando: '+r.status);return;}let url=URL.createObjectURL(await r.blob());let a=document.createElement('a');a.href=url;a.download='INVESTIG-IA_diagnostico.'+kind;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
 init();
