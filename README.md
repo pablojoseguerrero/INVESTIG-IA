@@ -2,7 +2,7 @@
 
 **Sistema de apoyo al diagnóstico de coherencia investigativa**  
 **Proyecto:** Hackathon Khipus.ai · **Red:** CTII.AI  
-**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.8 (laboratorio interactivo de tres casos + diagnósticos y exportaciones)
+**Autor:** PABLO JOSE GUERRERO · **Modalidad:** AI for Social Good · **Versión:** V1.9 (diagnóstico local de proyectos sin transmisión al servidor)
 
 INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas metodológicas explícitas, identifica posibles incompatibilidades y genera informes de diagnóstico en PDF, DOCX y JSON.
 
@@ -20,6 +20,7 @@ INVESTIG-IA revisa los componentes de un proyecto de investigación con reglas m
 - **V1.6:** filtro de citas y formato para respuestas de IA, cinco escenarios simulados de auditoría y autorización explícita de llamadas privadas a LLM.
 - **V1.7:** pipeline privado completo del caso sintético, control de evidencias y pruebas de contrato del SDK con proveedor simulado, sin habilitar llamadas a LLM en Render.
 - **V1.8:** selección de tres casos sintéticos, diagnóstico de cada proyecto y exportaciones independientes PDF/DOCX/JSON; mejora de la regla R03 para diferenciar intervención de diagnóstico.
+- **V1.9:** formulario para analizar proyectos escritos por el usuario en el navegador, sin enviarlos al backend; informe JSON, impresión/PDF y borrado de campos.
 - Criterios reproducibles y observaciones que requieren validación humana.
 
 **Importante:** la versión de demostración pública es determinista y no representa cuatro agentes autónomos con LLM. La capa V1.2 incorpora recuperación documental local TF-IDF y un conector LLM opcional para laboratorio privado, cuya ejecución remota todavía requiere validación. El repositorio muestra de manera segura el núcleo verificable del proyecto.
@@ -75,17 +76,23 @@ La aplicación pública incorpora un selector de **tres proyectos sintéticos**.
 
 Consulta la [guía de uso V1.8](docs/LABORATORIO_CASOS_V1.8.md).
 
+## Laboratorio privado en navegador V1.9
+
+El usuario puede completar nueve componentes de su estudio y obtener un diagnóstico local aplicando cinco heurísticas transparentes. **No existe transmisión del texto al servidor ni conexión a modelos LLM** en esta modalidad; las exportaciones se producen en el navegador. Los ejemplos sintéticos y las exportaciones previas permanecen sin cambios.
+
+[Guía de laboratorio V1.9](docs/LABORATORIO_LOCAL_V1.9.md)
+
 ## Acceso a la aplicación
 
 **Demo pública:** https://investig-ia-demo.onrender.com/
 
 ## Despliegue
 
-El repositorio incluye `Dockerfile` y `render.yaml` para desplegar en Render con `PUBLIC_DEMO_ONLY=1`. No agregues claves ni documentos privados. La aplicación pública solo procesa los ejemplos sintéticos permitidos.
+El repositorio incluye `Dockerfile` y `render.yaml` para desplegar en Render con `PUBLIC_DEMO_ONLY=1`. No agregues claves ni documentos privados. El servidor solo procesa los ejemplos sintéticos permitidos; el laboratorio V1.9 analiza datos adicionales dentro del navegador sin enviarlos al servidor.
 
 ## Limitaciones
 
-Las reglas son heurísticas orientativas y no certifican la calidad científica. Los resultados deben ser evaluados por un investigador. No se almacenan respuestas ni proyectos en una base de datos. No existe aún validación empírica con expertos. La generación y descarga del diagnóstico PDF desde la demo pública fue confirmada por el usuario; no se ha realizado una auditoría integral de producción.
+Las reglas son heurísticas orientativas y no certifican la calidad científica. Los resultados deben ser evaluados por un investigador. No se almacenan respuestas ni proyectos en una base de datos; los textos del laboratorio V1.9 se conservan solo mientras el usuario mantiene abierta la página y pueden exportarse a su equipo. No existe aún validación empírica con expertos. La generación y descarga del diagnóstico PDF desde la demo pública fue confirmada por el usuario; no se ha realizado una auditoría integral de producción.
 
 ## Licencia y créditos
 
