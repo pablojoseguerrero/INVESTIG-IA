@@ -101,7 +101,7 @@ def diagnose(project):
                       "Contrastar propósito, unidad de análisis y contexto con criterio experto."))
 
     is_propositional = "sin implement" in p["research_type"].lower()
-    triggers = ("implementar", "aplicar", "ejecutar", "evaluar el impacto", "medir el impacto", "pretest", "postest")
+    triggers = ("implementar", "aplicar la estrategia", "aplicar la propuesta", "ejecutar la intervención", "evaluar el impacto", "medir el impacto", "comprobar la efectividad", "pretest", "postest")
     suspicious = [f"OE{i}: " + ", ".join(t for t in triggers if t in objective.lower())
                   for i, objective in enumerate(p["specific_objectives"], 1)
                   if any(t in objective.lower() for t in triggers)] if is_propositional else []
