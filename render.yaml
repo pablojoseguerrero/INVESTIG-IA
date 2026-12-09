@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: investig-ia-demo
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PUBLIC_DEMO_ONLY
+        value: "1"
